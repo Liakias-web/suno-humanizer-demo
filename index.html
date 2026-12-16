@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suno "Humanizer" Slider — Feature Prototype Demo</title>
+  <meta name="description" content="Visual & audio prototype of a proposed Humanizer slider (0–100%) in Suno's More Options panel, demonstrated on Gaberil-Revised." />
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f7f4ef;
+      --muted: #a3a3ad;
+      --suno-grad: linear-gradient(90deg, #fd429c 0%, #ff5a5f 52%, #ff853d 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.14), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px 40px;
+    }
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wordmark {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--text);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(236,72,153,0.22));
+      border: 1px solid rgba(192,132,252,0.35);
+      color: #f3d6ff;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary {
+      background: var(--suno-grad);
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(253, 66, 156, 0.28);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .player-shell {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #0b0b0d;
+    }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 700px) {
+      .chapters { grid-template-columns: 1fr; }
+    }
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chapter-card:hover {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .chapter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .chapter-pill {
+      font-size: 11px;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-mid { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35); }
+    .pill-low { background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.38); }
+    .pill-high { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.38); }
+    .chapter-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .chapter-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #71717b;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">
+        <span class="wordmark">SUNO</span>
+        <span class="badge">Feature Prototype · Humanizer Slider</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-secondary" href="Suno-Humanizer-Demo.mp4" target="_blank" rel="noopener">Direct MP4</a>
+        <a class="btn btn-primary" href="Suno-Humanizer-Demo.mp4" download="Suno-Humanizer-Demo.mp4">Download Video (1080p60)</a>
+      </div>
+    </header>
+
+    <div class="player-shell">
+      <video id="demo-video" controls playsinline preload="auto" poster="poster.png">
+        <source src="Suno-Humanizer-Demo.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video. <a href="Suno-Humanizer-Demo.mp4">Download the MP4 directly</a>.
+      </video>
+    </div>
+
+    <section class="chapters" aria-label="Jump to Vocal Variations">
+      <button class="chapter-card" onclick="seekTo(0)">
+        <div class="chapter-top">
+          <span class="chapter-pill pill-mid">50% · Balanced</span>
+          <span class="chapter-time">0:00</span>
+        </div>
+        <div class="chapter-desc">Original vocal delivery on <strong>Gaberil (Revised)</strong>.</div>
+      </button>
+
+      <button class="chapter-card" onclick="seekTo(8.5)">
+        <div class="chapter-top">
+          <span class="chapter-pill pill-low">18% · Deliberate Autotune</span>
+          <span class="chapter-time">0:08</span>
+        </div>
+        <div class="chapter-desc">0ms D-minor pitch-quantized Cher / T-Pain hard-tune on isolated lead vocals.</div>
+      </button>
+
+      <button class="chapter-card" onclick="seekTo(18.2)">
+        <div class="chapter-top">
+          <span class="chapter-pill pill-high">95% · Expressive Human</span>
+          <span class="chapter-time">0:18</span>
+        </div>
+        <div class="chapter-desc">Organic microtiming, breathy aspiration, soulful pitch scoops, and live-mic warmth.</div>
+      </button>
+    </section>
+
+    <footer>Non-commercial feature concept prototype shared exclusively for Suno product review · Audio source: Gaberil-Revised.wav</footer>
+  </main>
+
+  <script>
+    function seekTo(sec) {
+      const v = document.getElementById('demo-video');
+      v.currentTime = sec;
+      v.play().catch(() => {});
+    }
+  </script>
+</body>
+</html>
